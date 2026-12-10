@@ -129,7 +129,7 @@ Empresa ──< Departamento ──< Empleado
                             └──< CargaDeCombustible
 ```
 
-Ocho entidades. Tanto los **vehículos** como los **empleados** cuelgan de un departamento, y
+Nueve entidades. Tanto los **vehículos** como los **empleados** cuelgan de un departamento, y
 cada departamento de una empresa; por eso la flota puede compartirse dentro del grupo. La
 empresa de un empleado se deriva de su departamento en lugar de guardarse aparte: tener las dos
 referencias permitía que se contradijeran al mover a alguien de área.
