@@ -6,7 +6,6 @@ import gestorDeVehiculosEmpresariales.dto.cargaDeCombustible.CargaDeCombustibleS
 import gestorDeVehiculosEmpresariales.dto.cargaDeCombustible.CargaDeCombustibleUpdateDTO;
 import gestorDeVehiculosEmpresariales.entities.*;
 import gestorDeVehiculosEmpresariales.exceptions.RecursoNoEncontradoException;
-import gestorDeVehiculosEmpresariales.exceptions.ReglaDeNegocioException;
 import gestorDeVehiculosEmpresariales.mappers.CargaDeCombustibleMapper;
 import gestorDeVehiculosEmpresariales.repositories.CargaDeCombustibleRepository;
 import gestorDeVehiculosEmpresariales.repositories.EmpleadoRepository;
@@ -66,20 +65,10 @@ public class CargaDeCombustibleService {
             return new RecursoNoEncontradoException("No se encontró el empleado con id: " + cargaDeCombustible.idEmpleado());
         });
 
-        if (vehiculoReal.getEstadoVehiculo() == EstadoVehiculo.EN_REPARACION) {
-            logger.warn("No se puede cargar combustible a un vehículo que se encuentra en reparación");
-            throw new ReglaDeNegocioException("No se puede cargar combustible a un vehículo que se encuentra en reparación");
+
+        if (avanzarKilometraje(cargaDeCombustible.kmVehiculo(), vehiculoReal)) {
+            vehiculoReal.setNivelCombustible(Combustible.LLENO);
         }
-
-        if (cargaDeCombustible.kmVehiculo() <= vehiculoReal.getKmActual()) {
-            logger.warn("El kilometraje de carga (" + cargaDeCombustible.kmVehiculo() + ") debe ser mayor al actual (" + vehiculoReal.getKmActual() + ")");
-            throw new ReglaDeNegocioException("El kilometraje de carga debe ser mayor al actual (" + vehiculoReal.getKmActual() + ")");
-        }
-
-
-        vehiculoReal.setKmActual(cargaDeCombustible.kmVehiculo());
-        vehiculoReal.setNivelCombustible(Combustible.LLENO);
-        vehiculoRepository.save(vehiculoReal);
         CargaDeCombustible nuevaCarga = new CargaDeCombustible();
         nuevaCarga.setCantidadLitros(cargaDeCombustible.cantidadLitros());
         nuevaCarga.setKmVehiculo(cargaDeCombustible.kmVehiculo());
@@ -98,24 +87,9 @@ public class CargaDeCombustibleService {
         logger.info("Actualizando carga de combustible con id: " + idCarga);
         CargaDeCombustible cargaExistente = this.obtenerCargaDeCombustiblePorId(idCarga);
 
-        Vehiculo vehiculoReal = vehiculoRepository.findById(cargaExistente.getVehiculo().getId()).orElseThrow(() -> {
-            logger.warn("No se encontró el vehículo con id: " + cargaExistente.getVehiculo().getId());
-            return new RecursoNoEncontradoException("No se encontró el vehículo con id: " + cargaExistente.getVehiculo().getId());
-        });
-
-        if (vehiculoReal.getEstadoVehiculo() != EstadoVehiculo.EN_USO) {
-            logger.warn("No se puede modificar la carga de combustible de un vehículo que no se encuentra en uso");
-            throw new ReglaDeNegocioException("No se puede modificar la carga de combustible de un vehículo que no se encuentra en uso");
-        }
-
-        if (carga.kmVehiculo() < vehiculoReal.getKmActual()) {
-            logger.warn("El kilometraje del vehículo a la hora de cargar (" + carga.kmVehiculo() + ") no puede ser menor al kilometraje actual del vehículo (" + vehiculoReal.getKmActual() + ")");
-            throw new ReglaDeNegocioException("El kilometraje del vehículo a la hora  de cargar no puede ser menor al kilometraje actual del vehículo");
-        }
-
-
 
         cargaExistente.setCantidadLitros(carga.cantidadLitros());
+        this.avanzarKilometraje(carga.kmVehiculo(), cargaExistente.getVehiculo());
         cargaExistente.setKmVehiculo(carga.kmVehiculo());
         cargaExistente.setFechaRecarga(carga.fechaRecarga());
 
@@ -142,5 +116,15 @@ public class CargaDeCombustibleService {
             logger.warn("No se encontró la carga de combustible con id: " + idCarga);
             return new RecursoNoEncontradoException("No se encontró la carga de combustible con id: " + idCarga);
         });
+    }
+
+    private boolean avanzarKilometraje(Integer kmVehiculo, Vehiculo vehiculo) {
+        Integer kmAntesDeActualizar = vehiculo.getKmActual();
+        if (kmVehiculo > kmAntesDeActualizar) {
+            vehiculo.setKmActual(kmVehiculo);
+            logger.info("Kilometraje del vehículo {} actualizado de {} a {}", vehiculo.getId(), kmAntesDeActualizar, kmVehiculo);
+            return true;
+        }
+        return false;
     }
 }
