@@ -19,7 +19,7 @@ public class CargaDeCombustible {
     private Long id;
 
     @NotNull(message = "Debe indicar que auto realizó la carga de combustible")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehiculo_id", nullable = false)
     private Vehiculo vehiculo;
 
@@ -30,7 +30,7 @@ public class CargaDeCombustible {
     private Integer kmVehiculo;
 
     @NotNull(message = "Debe indicar que empleado realizó la recarga")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "empleado_id", nullable = false)
     private Empleado empleado;
 

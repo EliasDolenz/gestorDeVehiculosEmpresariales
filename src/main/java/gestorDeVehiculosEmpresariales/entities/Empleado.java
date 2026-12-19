@@ -33,7 +33,7 @@ public class Empleado {
     private String numeroTelefono;
 
     @NotNull(message = "El departamento no puede ser nulo")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "departamento_id", nullable = false)
     private Departamento departamento;
 

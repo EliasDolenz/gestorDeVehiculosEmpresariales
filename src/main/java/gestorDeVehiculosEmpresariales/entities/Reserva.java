@@ -19,7 +19,7 @@ public class Reserva {
     private Long id;
 
     @NotNull(message = "Se debe indicar el vehículo que se quiere reservar")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehiculo_id")
     private Vehiculo vehiculo;
 
