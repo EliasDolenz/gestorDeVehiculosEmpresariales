@@ -154,7 +154,9 @@ Sobre cada vehículo se registran cuatro tipos de hecho:
 en un `@RequestBody` permitiría que el cliente mande el `id` o relaciones arbitrarias
 (*mass assignment*), algo especialmente sensible en `Empleado`, que guarda teléfono y PIN de
 carga. Del lado de la salida, el `ResponseDTO` anida DTOs "hoja" que no vuelven a anidar: eso
-evita el N+1 en los listados y la recursión infinita al serializar relaciones bidireccionales.
+evita la recursión infinita al serializar relaciones bidireccionales.
+
+**Los listados traen sus relaciones en una sola consulta.** Todas las relaciones `@ManyToOne` son `FetchType.LAZY`, y cada listado declara con `@EntityGraph` que relaciones traer aplicando `JOIN`. Eso evita el problema de N+1 consultas: Una consulta para la lista y otras consultas para cada relación. Listar dos reservas pasó de 4 consultas a 1.
 
 **El mapeo vive en mappers estáticos, uno por dominio.** Tener el mapeo duplicado ya había
 causado un bug real: como los DTOs son records con constructores posicionales, dos campos

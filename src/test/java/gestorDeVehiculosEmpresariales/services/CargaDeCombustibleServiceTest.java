@@ -16,12 +16,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -80,7 +80,7 @@ public class CargaDeCombustibleServiceTest {
     void cargaConMasKmActualizaVehiculoYLlenaTanque() {
         Vehiculo vehiculo = vehiculo();
         vehiculo.setNivelCombustible(Combustible.MEDIO);
-        CargaDeCombustibleCreateDTO dto = new CargaDeCombustibleCreateDTO(1L, 40.0,10500, 1L, LocalDateTime.now());
+        CargaDeCombustibleCreateDTO dto = new CargaDeCombustibleCreateDTO(1L, 40.0, 10500, 1L, LocalDateTime.now());
 
 
         when(vehiculoRepository.findById(1L)).thenReturn(Optional.of(vehiculo));
@@ -98,7 +98,7 @@ public class CargaDeCombustibleServiceTest {
     void cargaConMenosKmNoActualizaKmNiLlenaVehiculo() {
         Vehiculo vehiculo = vehiculo();
         vehiculo.setNivelCombustible(Combustible.MEDIO);
-        CargaDeCombustibleCreateDTO dto = new CargaDeCombustibleCreateDTO(1L, 40.0,9500, 1L, LocalDateTime.now());
+        CargaDeCombustibleCreateDTO dto = new CargaDeCombustibleCreateDTO(1L, 40.0, 9500, 1L, LocalDateTime.now());
 
 
         when(vehiculoRepository.findById(1L)).thenReturn(Optional.of(vehiculo));
@@ -109,6 +109,7 @@ public class CargaDeCombustibleServiceTest {
 
         assertEquals(10000, vehiculo.getKmActual());
         assertEquals(Combustible.MEDIO, vehiculo.getNivelCombustible());
+        verify(cargaDeCombustibleRepository).save(any());
     }
 
 }

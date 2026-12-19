@@ -19,12 +19,12 @@ public class Uso {
     private Long id;
 
     @NotNull(message = "El vehiculo debe estar especificado")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehiculo_id", nullable = false)
     private Vehiculo vehiculo;
 
     @NotNull(message = "El empleado debe estar especificado")
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "empleado_id", nullable = false)
     private Empleado empleado;
 
@@ -38,7 +38,7 @@ public class Uso {
     @Builder.Default
     private EstadoUso estadoDeUso = EstadoUso.INICIADO;
 
-    //Esta alertaEnviada sirve para avisar cuando el horario está cerca de una Reserva que ya tenga el vehiculo
+
     @Builder.Default
     private Boolean alertaEnviada = Boolean.FALSE;
 
