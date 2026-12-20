@@ -12,11 +12,13 @@ import gestorDeVehiculosEmpresariales.repositories.NovedadRepository;
 import gestorDeVehiculosEmpresariales.repositories.VehiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 @Service
 public class NovedadService {
@@ -66,13 +68,13 @@ public class NovedadService {
     }
 
     @Transactional(readOnly = true)
-    public List<NovedadSimpleDTO> getNovedades() {
-        logger.info("Obteniendo todas las novedades");
+    public Page<NovedadSimpleDTO> getNovedades(Pageable pageable) {
+        logger.info("Obteniendo novedades, página {} de tamaño {}", pageable.getPageNumber(), pageable.getPageSize());
 
-        List<Novedad> novedades = this.novedadRepository.findAll();
+        Page<Novedad> novedades = this.novedadRepository.findAll(pageable);
 
-        List<NovedadSimpleDTO> novedadesDTO = novedades.stream().map(NovedadMapper::toSimpleDTO).toList();
-        logger.info("Se encontraron " + novedadesDTO.size() + " novedades");
+        Page<NovedadSimpleDTO> novedadesDTO = novedades.map(NovedadMapper::toSimpleDTO);
+        logger.info("Se encontraron " + novedadesDTO.getNumberOfElements() + " novedades");
 
         return novedadesDTO;
     }

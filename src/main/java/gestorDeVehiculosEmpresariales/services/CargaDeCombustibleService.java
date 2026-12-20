@@ -12,10 +12,12 @@ import gestorDeVehiculosEmpresariales.repositories.EmpleadoRepository;
 import gestorDeVehiculosEmpresariales.repositories.VehiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+
 
 @Service
 public class CargaDeCombustibleService {
@@ -42,13 +44,13 @@ public class CargaDeCombustibleService {
     }
 
     @Transactional(readOnly = true)
-    public List<CargaDeCombustibleSimpleDTO> findAllCargas() {
-        logger.info("Buscando todas las cargas de combustible");
+    public Page<CargaDeCombustibleSimpleDTO> findAllCargas(Pageable pageable) {
+        logger.info("Buscando cargas, página {} de tamaño {}", pageable.getPageNumber(), pageable.getPageSize());
 
-        List<CargaDeCombustible> cargas = cargaDeCombustibleRepository.findAll();
-        logger.info("Se encontraron " + cargas.size() + " cargas de combustible");
+        Page<CargaDeCombustible> cargas = cargaDeCombustibleRepository.findAll(pageable);
+        logger.info("Se encontraron " + cargas.getTotalElements() + " cargas de combustible");
 
-        return cargas.stream().map(CargaDeCombustibleMapper::toSimpleDTO).toList();
+        return cargas.map(CargaDeCombustibleMapper::toSimpleDTO);
     }
 
     @Transactional
