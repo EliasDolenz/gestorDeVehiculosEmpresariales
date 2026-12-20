@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -157,6 +158,20 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         logger.warn("Mensaje no legible en " + request.getRequestURI(), ex);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ErrorResponseDTO> manejarCampoDeOrdenamientoInvalido(PropertyReferenceException ex, HttpServletRequest request) {
+        String mensaje = "El campo '" + ex.getPropertyName() + "' no existe.";
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO(
+                LocalDateTime.now(),
+                400,
+                "Campo de ordenamiento inválido",
+                mensaje,
+                request.getRequestURI()
+        );
+        logger.warn("Campo de ordenamiento inválido en " + request.getRequestURI(), ex);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 }

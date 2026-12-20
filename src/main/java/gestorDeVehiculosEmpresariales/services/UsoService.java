@@ -13,12 +13,13 @@ import gestorDeVehiculosEmpresariales.repositories.UsoRepository;
 import gestorDeVehiculosEmpresariales.repositories.VehiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 
 @Service
@@ -139,10 +140,10 @@ public class UsoService {
     }
 
     @Transactional(readOnly = true)
-    public List<UsoResponseDTO> findAllUso() {
-        logger.info("Buscando todos los usos registrados");
-        List<Uso> usos = usoRepository.findAll();
-        return usos.stream().map(UsoMapper::toResponseDTO).toList();
+    public Page<UsoResponseDTO> findAllUso(Pageable pageable) {
+        logger.info("Buscando todos los usos, página {} de tamaño {}", pageable.getPageNumber(), pageable.getPageSize());
+        Page<Uso> usoPage = usoRepository.findAll(pageable);
+        return usoPage.map(UsoMapper::toResponseDTO);
     }
 
     @Transactional

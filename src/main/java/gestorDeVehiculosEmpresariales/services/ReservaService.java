@@ -15,10 +15,11 @@ import gestorDeVehiculosEmpresariales.repositories.ReservaRepository;
 import gestorDeVehiculosEmpresariales.repositories.VehiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 
 @Service
@@ -84,14 +85,13 @@ public class ReservaService {
 
 
     @Transactional(readOnly = true)
-    public List<ReservaResponseDTO> findAllReservas() {
+    public Page<ReservaResponseDTO> findAllReservas(Pageable pageable) {
 
-        logger.info("Buscando todas las reservas");
-        List<Reserva> reservas = reservaRepository.findAll();
+        logger.info("Buscando reservas, página {} de tamaño {}", pageable.getPageNumber(), pageable.getPageSize());
+        Page<Reserva> reservas = reservaRepository.findAll(pageable);
+        logger.info("Se encontraron " + reservas.getTotalElements() + " reservas");
 
-        List<ReservaResponseDTO> reservasDTO = reservas.stream().map(ReservaMapper::toResponseDTO).toList();
-
-        return reservasDTO;
+        return reservas.map(ReservaMapper::toResponseDTO);
     }
 
     @Transactional

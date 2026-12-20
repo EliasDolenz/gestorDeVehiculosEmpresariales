@@ -9,19 +9,19 @@ control se lleva hoy en planillas y grupo de WhatsApp.
 
 ## Stack
 
-| | |
-|---|---|
-| Lenguaje | Java 17 |
-| Framework | Spring Boot 3.5.16 (Web, Data JPA, Validation, Security) |
-| Autenticación | JWT firmado con HS256 (Spring Security OAuth2 Resource Server) |
-| Base de datos | PostgreSQL 16 |
-| ORM | Hibernate |
-| Migraciones | Flyway |
-| Documentación | springdoc-openapi (Swagger UI) |
-| Tests | JUnit 5, Mockito, Spring Boot Test, Testcontainers |
-| Infraestructura | Docker (build multi-stage) + Docker Compose |
-| CI | GitHub Actions |
-| Build | Maven |
+|                 |                                                                |
+|-----------------|----------------------------------------------------------------|
+| Lenguaje        | Java 17                                                        |
+| Framework       | Spring Boot 3.5.16 (Web, Data JPA, Validation, Security)       |
+| Autenticación   | JWT firmado con HS256 (Spring Security OAuth2 Resource Server) |
+| Base de datos   | PostgreSQL 16                                                  |
+| ORM             | Hibernate                                                      |
+| Migraciones     | Flyway                                                         |
+| Documentación   | springdoc-openapi (Swagger UI)                                 |
+| Tests           | JUnit 5, Mockito, Spring Boot Test, Testcontainers             |
+| Infraestructura | Docker (build multi-stage) + Docker Compose                    |
+| CI              | GitHub Actions                                                 |
+| Build           | Maven                                                          |
 
 ## Cómo levantarlo
 
@@ -73,10 +73,10 @@ en `/v3/api-docs`.
 Todos los endpoints piden un token, salvo el login y la documentación. Las migraciones crean
 dos usuarios de demostración:
 
-| Email | Contraseña | Rol |
-|---|---|---|
-| `admin@example.com` | `admin` | `ADMINISTRADOR` |
-| `empleado@example.com` | `empleado` | `EMPLEADO` |
+| Email                  | Contraseña | Rol             |
+|------------------------|------------|-----------------|
+| `admin@example.com`    | `admin`    | `ADMINISTRADOR` |
+| `empleado@example.com` | `empleado` | `EMPLEADO`      |
 
 1. Pedí un token:
 
@@ -93,29 +93,29 @@ dos usuarios de demostración:
 
 El token vence a los 60 minutos. Sin token, o con uno vencido o inválido, la API responde 401.
 
-| Operación | `EMPLEADO` | `ADMINISTRADOR` |
-|---|---|---|
-| Consultar, crear y modificar (`GET`, `POST`, `PUT`) | Sí | Sí |
-| Eliminar (`DELETE`) | No (403) | Sí |
+| Operación                                           | `EMPLEADO` | `ADMINISTRADOR` |
+|-----------------------------------------------------|------------|-----------------|
+| Consultar, crear y modificar (`GET`, `POST`, `PUT`) | Sí         | Sí              |
+| Eliminar (`DELETE`)                                 | No (403)   | Sí              |
 
 ### Fechas en UTC
 
-La API interpreta todas las fechas y horas en UTC, sin zona horaria en el JSON
-(`2026-12-01T14:30:00`). Las validaciones de "fecha futura" o "fecha pasada" comparan contra la
+La API interpreta todas las fechas y horas en UTC, sin zona horaria en el JSON (`2026-12-01T14:30:00`). Las validaciones
+de "fecha futura" o "fecha pasada" comparan contra la
 hora UTC del servidor, así que el cliente tiene que convertir su hora local antes de enviarla.
 
 ### Recursos
 
-| Recurso | Ruta base |
-|---|---|
-| Autenticación | `/api/auth/login` |
-| Vehículos | `/api/vehiculos` |
-| Empleados | `/api/empleados` |
-| Empresas | `/api/empresas` |
-| Departamentos | `/api/departamentos` |
-| Reservas | `/api/reservas` |
-| Usos | `/api/usos` |
-| Novedades | `/api/novedades` |
+| Recurso               | Ruta base                  |
+|-----------------------|----------------------------|
+| Autenticación         | `/api/auth/login`          |
+| Vehículos             | `/api/vehiculos`           |
+| Empleados             | `/api/empleados`           |
+| Empresas              | `/api/empresas`            |
+| Departamentos         | `/api/departamentos`       |
+| Reservas              | `/api/reservas`            |
+| Usos                  | `/api/usos`                |
+| Novedades             | `/api/novedades`           |
 | Cargas de combustible | `/api/cargasDeCombustible` |
 
 ## Modelo de dominio
@@ -151,12 +151,17 @@ Sobre cada vehículo se registran cuatro tipos de hecho:
 
 **Las entidades JPA no salen nunca por la API.** Cada dominio tiene DTOs propios: `CreateDTO` y
 `UpdateDTO` de entrada, `ResponseDTO` y `SimpleDTO` de salida. Recibir la entidad directamente
-en un `@RequestBody` permitiría que el cliente mande el `id` o relaciones arbitrarias
-(*mass assignment*), algo especialmente sensible en `Empleado`, que guarda teléfono y PIN de
+en un `@RequestBody` permitiría que el cliente mande el `id` o relaciones arbitrarias (*mass assignment*), algo
+especialmente sensible en `Empleado`, que guarda teléfono y PIN de
 carga. Del lado de la salida, el `ResponseDTO` anida DTOs "hoja" que no vuelven a anidar: eso
 evita la recursión infinita al serializar relaciones bidireccionales.
 
-**Los listados traen sus relaciones en una sola consulta.** Todas las relaciones `@ManyToOne` son `FetchType.LAZY`, y cada listado declara con `@EntityGraph` que relaciones traer aplicando `JOIN`. Eso evita el problema de N+1 consultas: Una consulta para la lista y otras consultas para cada relación. Listar dos reservas pasó de 4 consultas a 1.
+**Los listados traen sus relaciones en una sola consulta.** Todas las relaciones `@ManyToOne` son `FetchType.LAZY`, y
+cada listado declara con `@EntityGraph` que relaciones traer aplicando `JOIN`. Eso evita el problema de N+1 consultas:
+Una consulta para la lista y otras consultas para cada relación. Listar dos reservas pasó de 4 consultas a 1.
+Los listados que crecen con el uso están paginados. Reservas, usos, novedades y cargas aceptan page, size y sort, con 20
+elementos por defecto y un máximo de 100. El orden termina siempre en id, para que dos registros con la misma fecha no
+se repitan ni se pierdan entre páginas. La respuesta usa PagedModel, que mantiene estable la forma del JSON.
 
 **El mapeo vive en mappers estáticos, uno por dominio.** Tener el mapeo duplicado ya había
 causado un bug real: como los DTOs son records con constructores posicionales, dos campos
